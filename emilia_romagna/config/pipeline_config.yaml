@@ -1,0 +1,79 @@
+# Emilia-Romagna floods, May 2023 — pipeline configuration
+study_area:
+  name: "Emilia-Romagna Floods, May 2023"
+  combined_bbox: [11.0, 43.8, 13.0, 45.0]
+  processing_bbox: [11.37, 43.99, 12.49, 44.60]  # EMSR664 AOI01 extent
+
+scenes:
+  # Sentinel-1A IW GRDH, descending relative orbit 44 (05:19 UTC)
+  pre:
+  - '2023-05-10'
+  post:
+  - '2023-05-22'
+  collection: SENTINEL-1
+  product_type: IW_GRDH_1S
+  orbit_direction: DESCENDING
+
+processing:
+  crs: 32632
+  spacing: 20
+  polarizations: [VV, VH]
+  dem: SRTM 1Sec HGT
+
+change_detection:
+  threshold_db: 7.293
+  mode: directional_decrease
+
+permanent_water:
+  jrc_occurrence_threshold: 75
+
+terrain:
+  srtm_dir: ~/.snap/auxdata/dem/SRTM 1Sec HGT
+  slope_threshold_deg: 5.0
+  slope_mask: data/external/slope_mask.tif
+
+validation:
+  # EMSR664 AOI01 (Forlì) delineations, with the source image of each product.
+  # Post-event SAR: 22 May 2023 05:19 UTC.
+  references:
+  - name: del_17may
+    label: "EMSR664 DEL (COSMO-SkyMed, 17 May 16:56)"
+    image_time: "2023-05-17T16:56"
+    path: data/external/EMSR664_AOI01_DEL_PRODUCT_observedEventA_v1.shp
+  - name: monit01_18may
+    label: "EMSR664 MONIT01 (RADARSAT-2, 18 May 16:55)"
+    image_time: "2023-05-18T16:55"
+    path: data/external/EMSR664_AOI01_DEL_MONIT01_observedEventA_v1.shp
+  - name: monit03_21may
+    label: "EMSR664 MONIT03 (COSMO-SkyMed, 21 May 16:50)"
+    image_time: "2023-05-21T16:50"
+    path: data/external/EMSR664_AOI01_DEL_MONIT03_observedEventA_v1.shp
+  # Calibrate against the product closest in time to the post-event SAR scene
+  calibration_reference: monit03_21may
+  aoi: data/external/EMSR664_AOI01_DEL_MONIT03_areaOfInterestA_v1.shp
+  footprint: data/external/EMSR664_AOI01_DEL_MONIT03_imageFootprintA_v1.shp
+
+figures:
+  title: "Emilia-Romagna, May 2023"
+  change_clim: [-10, 10]
+  scalebar_km: 10
+  timeline:
+  - ["2023-05-02", "First flood wave", "event"]
+  - ["2023-05-10T05:19", "S1 pre-event", "sar"]
+  - ["2023-05-16T11:00", "Second wave / EMS activation", "event"]
+  - ["2023-05-17T16:56", "EMS DEL (CSK)", "reference"]
+  - ["2023-05-18T16:55", "EMS MONIT01 (RS-2)", "reference"]
+  - ["2023-05-21T16:50", "EMS MONIT03 (CSK)", "reference"]
+  - ["2023-05-22T05:19", "S1 post-event", "sar"]
+
+aws:
+  bucket: sam-sar-flooding
+  prefix: emilia-romagna-flood-2023
+  region: eu-north-1
+
+paths:
+  raw_scenes: data/raw
+  rtc_output: data/rtc
+  external: data/external
+  jrc_water: data/external/jrc_water_italy.tif
+  snap_aux: ~/.snap/auxdata

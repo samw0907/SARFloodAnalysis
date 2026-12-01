@@ -1,0 +1,78 @@
+# Storm Boris flood, Wroclaw / Lower Silesia, Poland, September 2024 — pipeline configuration
+study_area:
+  name: "Storm Boris Flood, Wroclaw, Poland, September 2024"
+  combined_bbox: [16.8, 50.26, 18.25, 51.5]
+  processing_bbox: [16.62, 50.24, 18.33, 51.30]  # EMSR756 AOI06 extent
+
+scenes:
+  # Sentinel-1A IW GRDH, ascending relative orbit 175 (16:35 UTC). The 15 Sep
+  # descending pass (track 124) pre-dates the flood in this reach of the Oder.
+  pre:
+  - '2024-09-06'
+  post:
+  - '2024-09-18'
+  collection: SENTINEL-1
+  product_type: IW_GRDH_1S
+  orbit_direction: ASCENDING
+
+processing:
+  crs: 32633
+  spacing: 20
+  polarizations: [VV, VH]
+  dem: SRTM 1Sec HGT
+
+change_detection:
+  threshold_db: 3.183
+  mode: directional_decrease
+
+permanent_water:
+  jrc_occurrence_threshold: 75
+
+terrain:
+  srtm_dir: ~/.snap/auxdata/dem/SRTM 1Sec HGT
+  slope_threshold_deg: 5.0
+  slope_mask: data/external/slope_mask.tif
+
+validation:
+  # EMSR756 AOI06 (Wroclaw) delineations. Post-event SAR: 18 Sep 2024 16:35 UTC.
+  references:
+  - name: del_18sep
+    label: "EMSR756 DEL (Sentinel-2, 18 Sep 09:56)"
+    image_time: "2024-09-18T09:56"
+    path: data/external/EMSR756_AOI06_DEL_PRODUCT_observedEventA_v1.shp
+  - name: monit01_21sep
+    label: "EMSR756 MONIT01 (Sentinel-2, 21 Sep 10:51)"
+    image_time: "2024-09-21T10:51"
+    path: data/external/EMSR756_AOI06_DEL_MONIT01_observedEventA_v1.shp
+  - name: maximum
+    label: "EMSR756 maximum flood extent (cumulative)"
+    path: data/external/EMSR756_AOI06_DEL_MONIT01_maximumFloodExtentA_v1.shp
+  # Calibrate against the product closest in time to the post-event SAR scene
+  calibration_reference: del_18sep
+  aoi: data/external/EMSR756_AOI06_DEL_PRODUCT_areaOfInterestA_v1.shp
+  footprint: data/external/EMSR756_AOI06_DEL_PRODUCT_imageFootprintA_v1.shp
+
+figures:
+  title: "Wroclaw, Poland, Sep 2024"
+  change_clim: [-10, 10]
+  scalebar_km: 10
+  timeline:
+  - ["2024-09-03T05:01", "S1 desc. (trk 124)", "sar"]
+  - ["2024-09-06T16:35", "S1 pre-event", "sar"]
+  - ["2024-09-13T12:50", "EMS activation", "event"]
+  - ["2024-09-15T05:01", "S1 desc. (trk 124)", "sar"]
+  - ["2024-09-18T09:56", "EMS DEL (S2)", "reference"]
+  - ["2024-09-18T16:35", "S1 post-event", "sar"]
+  - ["2024-09-21T10:51", "EMS MONIT01 (S2)", "reference"]
+
+aws:
+  bucket: sam-sar-flooding
+  prefix: wroclaw-flood-2024
+  region: eu-north-1
+
+paths:
+  raw_scenes: data/raw
+  rtc_output: data/rtc
+  external: data/external
+  jrc_water: data/external/jrc_water_wroclaw.tif
+  snap_aux: ~/.snap/auxdata

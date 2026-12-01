@@ -1,0 +1,31 @@
+﻿# Large or regenerable data — download / regenerate with the scripts
+*/data/raw/
+*/data/rtc/
+*/data/analysis*/
+*/data/vectors/
+*/data/external/*.tif
+*/data/*.log
+
+# Tracked: */data/external EMS reference vectors and */data/validation summaries
+
+# Secrets
+config/.env
+.env
+*/config/.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Private development notes (not part of the published project)
+PROJECT_NOTES.md

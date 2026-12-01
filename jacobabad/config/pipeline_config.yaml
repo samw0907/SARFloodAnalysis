@@ -1,0 +1,68 @@
+# Jacobabad District floods, Pakistan, Jul-Aug 2022 — pipeline configuration
+study_area:
+  name: "Jacobabad District Floods, Pakistan 2022"
+  combined_bbox: [67.5, 27.0, 69.0, 28.2]
+  processing_bbox: [68.02, 27.40, 68.50, 27.75]
+
+scenes:
+  # Sentinel-1A IW GRDH, descending (01:25 UTC)
+  pre:
+  - '2022-07-25'
+  post:
+  - '2022-08-30'
+  collection: SENTINEL-1
+  product_type: IW_GRDH_1S
+  orbit_direction: DESCENDING
+
+processing:
+  crs: 32642
+  spacing: 20
+  polarizations: [VV, VH]
+  dem: SRTM 1Sec HGT
+
+change_detection:
+  threshold_db: 5.752
+  mode: directional_decrease
+
+permanent_water:
+  jrc_occurrence_threshold: 75
+
+terrain:
+  srtm_dir: ~/.snap/auxdata/dem/SRTM 1Sec HGT
+  slope_threshold_deg: 5.0
+  slope_mask: data/external/slope_mask.tif
+
+validation:
+  # EMSR629 AOI01 delineation (product dated 30 Aug 2022, same day as the
+  # post-event SAR scene). Post-event SAR: 30 Aug 2022 01:25 UTC.
+  references:
+  - name: del_30aug
+    label: "EMSR629 DEL (product dated 30 Aug)"
+    image_time: "2022-08-30"
+    path: data/external/EMSR629_AOI01_DEL_PRODUCT_observedEventA_r1_v2.shp
+  calibration_reference: del_30aug
+  # The EMSR629 area-of-interest file is not available from the current EMS
+  # portal; the rectangle bounding the delineation is used as the mapped area.
+  aoi_from_reference_bounds: true
+
+figures:
+  title: "Jacobabad, Pakistan, Aug 2022"
+  change_clim: [-20, 5]
+  scalebar_km: 10
+  timeline:
+  - ["2022-07-25T01:25", "S1 pre-event", "sar"]
+  - ["2022-08-25", "Peak monsoon flooding, Sindh", "event"]
+  - ["2022-08-30T01:25", "S1 post-event", "sar"]
+  - ["2022-08-30T12:00", "EMS DEL product", "reference"]
+
+aws:
+  bucket: sam-sar-flooding
+  prefix: jacobabad-flood-2022
+  region: eu-north-1
+
+paths:
+  raw_scenes: data/raw
+  rtc_output: data/rtc
+  external: data/external
+  jrc_water: data/external/jrc_water_pakistan.tif
+  snap_aux: ~/.snap/auxdata
